@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>FinanceFlow — Advanced</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="./style.css">
+</head>
+
+<body>
+    <header class="container py-3 d-flex align-items-center justify-content-between">
+        <div class="logo d-flex align-items-center gap-2">
+            <div class="logo-icon"><i class="fas fa-chart-line" aria-hidden="true"></i></div>
+            <div>
+                <div class="logo-text">FinanceFlow</div>
+                <div class="logo-sub">Advanced Income & Expense Manager</div>
+            </div>
+        </div>
+
+        <div class="d-flex gap-2">
+            <div class="btn-group">
+                <button class="btn btn-sm btn-outline-light" id="exportCsv" aria-label="Export all transactions CSV">
+                    <i class="fas fa-file-csv" aria-hidden="true"></i> Export CSV
+                </button>
+                <button class="btn btn-sm btn-outline-light dropdown-toggle dropdown-toggle-split"
+                    data-bs-toggle="dropdown" aria-expanded="false" aria-label="More export options"></button>
+                <ul class="dropdown-menu dropdown-menu-dark">
+                    <li><a class="dropdown-item" href="#" id="exportOfficeCsv">Export Income — Office</a></li>
+                    <li><a class="dropdown-item" href="#" id="exportAppointmentsCsv">Export Income — Appointments</a>
+                    </li>
+                    <li><a class="dropdown-item" href="#" id="exportOtherCsv">Export Income — Other</a></li>
+                    <li>
+                        <hr class="dropdown-divider">
+                    </li>
+                    <li><a class="dropdown-item" href="#" id="exportExpenseCsv">Export Expenses</a></li>
+                    <li>
+                        <hr class="dropdown-divider">
+                    </li>
+                    <li><a class="dropdown-item" href="#" id="exportAllTypeWiseCsv">Export All (4 files)</a></li>
+                </ul>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn btn-sm btn-outline-light" id="exportJson" aria-label="Export backup JSON">
+                    <i class="fas fa-database" aria-hidden="true"></i> Backup JSON
+                </button>
+                <label for="importJson" class="btn btn-sm btn-outline-light" aria-label="Import backup JSON">
+                    <i class="fas fa-file-import" aria-hidden="true"></i> Restore JSON
+                </label>
+                <input type="file" id="importJson" accept="application/json" hidden />
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="insights-panel">
+            <div class="insight-card">
+                <div class="insight-value" id="todaySpending">₹0</div>
+                <div class="insight-sub">Today's Activity</div>
+            </div>
+            <div class="insight-card">
+                <div class="insight-value" id="weeklyAvg">₹0</div>
+                <div class="insight-sub">Weekly Average</div>
+            </div>
+            <div class="insight-card">
+                <div class="insight-value" id="topSpending">-</div>
+                <div class="insight-sub">Top Category</div>
+            </div>
+            <div class="insight-card">
+                <div class="insight-value" id="savingsRate">0%</div>
+                <div class="insight-sub">Savings Rate</div>
+            </div>
+        </section>
+
+        <section class="dashboard">
+            <div class="stat-card">
+                <div class="stat-sub">Total Income</div>
+                <div class="h4" id="totalIncome">₹0.00</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-sub">Total Expenses</div>
+                <div class="h4" id="totalExpenses">₹0.00</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-sub">Net Balance</div>
+                <div class="h4" id="netBalance">₹0.00</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-sub">Office Income</div>
+                <div class="h5" id="officeIncome">₹0.00</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-sub">Appointment Income</div>
+                <div class="h5" id="appointmentsIncome">₹0.00</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-sub">Other Income</div>
+                <div class="h5" id="otherIncome">₹0.00</div>
+            </div>
+        </section>
+
+        <section class="form-container">
+            <h5 class="mb-2">Add Transaction</h5>
+            <form id="transactionForm" novalidate>
+                <div class="row g-2">
+                    <div class="col-12 col-md-6">
+                        <label>Transaction Type</label>
+                        <div class="d-flex gap-2">
+                            <div class="type-card active" data-type="expense" id="typeExpense" role="button"
+                                tabindex="0" aria-label="Select Expense"><i class="fas fa-fire" aria-hidden="true"></i>
+                                Expense</div>
+                            <div class="type-card" data-type="income" id="typeIncome" role="button" tabindex="0"
+                                aria-label="Select Income"><i class="fas fa-rocket" aria-hidden="true"></i> Income</div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-6" id="incomeSubTypeWrapper" style="display:none">
+                        <label for="incomeSubType">Income Sub-type</label>
+                        <select id="incomeSubType" class="form-select">
+                            <option value="office">Office</option>
+                            <option value="appointments">Appointments</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="col-12 col-md-6" id="officeTypeWrapper" style="display:none">
+                        <label for="officeType">Office Income Type</label>
+                        <input type="text" id="officeType" placeholder="e.g., application, reimbursement" />
+                    </div>
+
+                    <!-- Appointments specific -->
+                    <div class="col-12 col-md-6" id="appointmentTypeWrapper" style="display:none">
+                        <label for="appointmentType">Appointment Type</label>
+                        <select id="appointmentType" class="form-select"></select>
+                    </div>
+
+                    <div class="col-12 col-md-6" id="documentsFromWrapper" style="display:none">
+                        <label for="documentsFrom">From (e.g., Lawyer)</label>
+                        <input type="text" id="documentsFrom" placeholder="e.g., ABC Law Firm" />
+                    </div>
+
+                    <div class="col-12 col-md-6" id="documentsClientWrapper" style="display:none">
+                        <label for="clientName">Client Name</label>
+                        <input type="text" id="clientName" placeholder="Client/Party name" />
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label id="labelPurpose" for="purpose">Purpose / Where used</label>
+                        <input type="text" id="purpose" placeholder="e.g., Lunch, Taxi, Stationery" />
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label for="amount">Amount (₹)</label>
+                        <input type="number" id="amount" step="0.01" min="0.01" placeholder="0.00" required />
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label for="dateTime">Date & Time</label>
+                        <input type="datetime-local" id="dateTime" />
+                    </div>
+
+                    <div class="col-12">
+                        <label for="notes">Notes (optional)</label>
+                        <textarea id="notes" rows="2" placeholder="Any extra details..."></textarea>
+                    </div>
+
+                    <div class="col-12 text-center mt-2">
+                        <button class="btn btn-primary" type="submit" id="addTxBtn" aria-label="Add Transaction"><i
+                                class="fas fa-plus" aria-hidden="true"></i> Add Transaction</button>
+                    </div>
+                </div>
+            </form>
+        </section>
+
+        <section class="transactions-container">
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                <h6 class="m-0">Transaction History</h6>
+                <div class="d-flex gap-2 align-items-center">
+                    <div class="d-flex gap-2">
+                        <select id="filterType" class="form-select form-select-sm" aria-label="Filter by type">
+                            <option value="all">All</option>
+                            <option value="income">Income</option>
+                            <option value="expense">Expense</option>
+                        </select>
+                        <input type="date" id="filterFrom" class="form-control form-control-sm"
+                            aria-label="Filter from date" />
+                        <input type="date" id="filterTo" class="form-control form-control-sm"
+                            aria-label="Filter to date" />
+                        <input type="text" id="searchText" class="form-control form-control-sm"
+                            placeholder="Search description/client" aria-label="Search transactions" />
+                        <button class="btn btn-sm btn-outline-light" id="applyFilters" aria-label="Apply filters"><i
+                                class="fas fa-filter" aria-hidden="true"></i></button>
+                        <button class="btn btn-sm btn-outline-light" id="resetFilters" aria-label="Reset filters"><i
+                                class="fas fa-rotate-left" aria-hidden="true"></i></button>
+                    </div>
+                    <button class="btn btn-sm btn-outline-light" id="clearAll" aria-label="Clear all transactions">Clear
+                        All</button>
+                </div>
+            </div>
+            <div id="transactionsList">
+                <div style="opacity:0.85">No transactions yet.</div>
+            </div>
+            <div id="exportSpinner" class="visually-hidden mt-2"><i class="fas fa-circle-notch fa-spin me-1"
+                    aria-hidden="true"></i> Preparing CSV...</div>
+        </section>
+    </main>
+
+    <footer class="container py-3 text-center small text-white-50">
+        <span>Local-only data. Consider backup or server sync for long-term use.</span>
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script src="script.js"></script>
+</body>
+
+</html>
